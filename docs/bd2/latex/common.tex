@@ -1,0 +1,54 @@
+\usepackage{fontspec}
+\setmainfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=0.88]
+\newfontfamily\serif{DejaVu Serif}
+\usepackage[a4paper,left=2cm,right=2cm,top=1.9cm,bottom=2.1cm]{geometry}
+\usepackage{xcolor,graphicx,float,caption,array,tabularx,colortbl,enumitem,titlesec,fancyhdr,fancyvrb,xurl,tikz}
+\usepackage[hidelinks,unicode,bookmarksnumbered,bookmarksopen,bookmarksopenlevel=1]{hyperref}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\sloppy\emergencystretch=3em
+\definecolor{hdr}{gray}{0.86}\definecolor{zebra}{gray}{0.96}
+\renewcommand{\figurename}{Зураг}\renewcommand{\tablename}{Хүснэгт}
+\captionsetup{font={small,it},labelfont={small,bf},skip=4pt}
+\setlist{nosep,leftmargin=1.2em,itemsep=2pt}
+\renewcommand{\arraystretch}{1.25}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\renewcommand{\contentsname}{Агуулга}
+\setcounter{tocdepth}{2}
+\usepackage{tocloft}
+\renewcommand{\cftdotsep}{1.5}
+\setlength{\cftbeforesecskip}{3pt}\setlength{\cftbeforesubsecskip}{1pt}
+\renewcommand{\cftsecfont}{\bfseries}\renewcommand{\cftsecpagefont}{\bfseries}
+
+\newcommand{\usection}[1]{\phantomsection\addcontentsline{toc}{section}{#1}\section*{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\hrow}{\rowcolor{hdr}}
+\newcommand{\who}[2]{\if\relax\detokenize{#1}\relax/#2/\else #1 /#2/\fi}
+\newcommand{\fig}[4][0.92]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{fig/#2}\caption{#3}\label{#4}\end{figure}}
+\newtcolorbox{codebox}{colback=black!4,colframe=black!4,boxrule=0pt,left=4pt,right=4pt,top=2pt,bottom=2pt}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\footnotesize}
+\newcommand{\cover}[1]{%
+ \begin{titlepage}\centering\serif
+ {\bfseries\small ШИНЖЛЭХ УХААН, ТЕХНОЛОГИЙН ИХ СУРГУУЛЬ\par МЭДЭЭЛЭЛ, ХОЛБООНЫ ТЕХНОЛОГИЙН СУРГУУЛЬ\par}
+ \vspace{8mm}\includegraphics[height=2.9cm]{fig/logo.png}\vspace{22mm}\par
+ {\bfseries\fontsize{26}{32}\selectfont #1\par}\vspace{3mm}
+ {\bfseries\fontsize{20}{26}\selectfont F.CSM302 Үйлдлийн систем\par}\vspace{9mm}
+ {\small 2026-2027 оны хичээлийн жилийн намар\par}\vspace{10mm}
+ {\small\textbf{Сэдэв:} \TeamCode\ \ProjectFull\par}\vspace{9mm}
+ 
+ {\small Багийн гишүүд:\par}\vspace{1mm}
+ {\small \who{\NameE}{\IdE}\par \who{\NameA}{\IdA}\par \who{\NameB}{\IdB}\par \who{\NameC}{\IdC}\par \who{\NameD}{\IdD}\par \who{\NameF}{\IdF}\par}\vspace{8mm}
+ {\small Шалгасан: /\makebox[5.5cm]{\dotfill}/\ \Teacher\par}\vfill
+ {\small Улаанбаатар хот\par 2026 он\par}
+ \end{titlepage}}
+\newcommand{\headerblock}[1]{%
+ {\Large\bfseries F.CSM302 Үйлдлийн систем: #1\par}\vspace{4pt}
+ \noindent\textbf{Хуваарилалтын код:} \TeamCode\ \textbf{Төсөл:} \ProjectName\ (Operating System Concepts 2018, Бүлэг 5, CPU Scheduling) \textbf{Гишүүд:} \IdA; \IdB; \IdC; \IdD; \IdE; \IdF\par\vspace{2pt}
+ \noindent\textbf{GitHub:} \url{\RepoURL}\par\vspace{2pt}
+ \noindent\textbf{Final release:} \texttt{\ReleaseTag}\par\vspace{6pt}}
+\newcommand{\pagestyles}[1]{\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+ \fancyfoot[L]{\scriptsize\color{black!60}F.CSM302 Үйлдлийн систем · #1}\fancyfoot[R]{\scriptsize\color{black!60}\thepage}
+ \fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}}}

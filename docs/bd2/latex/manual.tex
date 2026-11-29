@@ -1,0 +1,185 @@
+\documentclass[10pt,a4paper]{article}
+\input{common}
+\input{team}
+\begin{document}
+\cover{Бие даалт 2. Гарын авлага}
+\pagestyles{\TeamCode\ Manual (Final)}\setcounter{page}{2}
+\tableofcontents
+\clearpage
+\headerblock{Гарын авлага (Final release)}
+
+\usection{Final хувилбарын шинэчлэл}
+\begin{itemize}
+ \item \textbf{Priority} номын дүрмээр: эрэмбэ 1--10, \emph{их тоо = өндөр эрэмбэ}. ``Эрэмбийн дараалал'' сонголтоор бага тоо = өндөр эрэмбэ болгож болно.
+ \item Round Robin-ий \textbf{квант анхдагчаар 10 ms}.
+ \item \textbf{Номын формат}: \code{T1, 4, 20} мөртэй \code{.txt} файлыг UI-д ачаалах болон \code{cli.py}-аар ажиллуулах.
+ \item UI \textbf{Монгол хэлээр} (лекцийн нэр томьёо), Gantt Chart нь \textbf{D3.js}-ээр зурагдана, интернэт хэрэггүй.
+ \item \textbf{Засвар:} алдаатай оролтод эсвэл оролт өөрчлөгдөхөд өмнөх Gantt Chart нуугдана (өмнө нь алдааны хажууд үлддэг байсан).
+ \item Шинэ автомат шалгалт: \code{tests/ui_check.js} (10 шалгалт) ба \code{tests/test_limits.py}.
+ \item \textbf{Хязгаар:} процессын нэр 1--30 тэмдэгт (Кирилл, Латин зөвшөөрнө); Round Robin-д $\sim$5000-аас олон зүсмэл гарах оролтыг (жишээ нь 50 процесс $\times$ 100000, квант 1) алдаа гэж татгалзана. Өнгөний тайлбар үр дүнгийн хажууд үргэлж харагдана.
+ \item UTF-8 BOM-той \code{.txt} файлыг CLI зөв уншина.
+\end{itemize}
+
+\section{Хэрэглэгчийн заавар}
+\subsection{Программын зорилго}
+FCFS, SJF, Priority, Round Robin, Priority + Round Robin алгоритмаар процессуудыг төлөвлөж, Gantt Chart болон waiting, turnaround, response хугацааг харуулна. Оролт, алгоритм, параметрийг өөрчилж дахин ажиллуулж болно.
+
+\subsection{Дэмжих орчин}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{|l|X|}\hline
+\hrow\textbf{Зүйл} & \textbf{Шаардлага}\\\hline
+Үйлдлийн систем & Linux (Ubuntu-д туршсан), Windows 10/11, macOS\\\hline
+Runtime & Python 3.9 эсвэл түүнээс дээш (нэмэлт сан хэрэггүй)\\\hline
+Хөтөч & Chrome, Firefox, Edge-ийн шинэ хувилбар\\\hline
+Интернэт & Хэрэггүй (D3.js нь repository дотор: \code{src/static/vendor/})\\\hline
+\end{tabularx}\end{center}
+
+\subsection{Суулгах ба нээх алхам}
+\begin{enumerate}[leftmargin=1.6em]
+ \item Repository татна:
+\begin{codebox}
+\begin{Code}
+git clone https://github.com/Ganzaya123123/OS_V-I-8_Scheduling_ALgorithms.git
+cd OS_V-I-8_Scheduling_ALgorithms
+git checkout v2.0        # final release
+\end{Code}
+\end{codebox}
+ \item Серверийг эхлүүлнэ: \code{python3 src/server.py} (Windows: \code{python src/server.py}). Терминалд ``Хөтөч дээр http://127.0.0.1:8000 хаягийг нээнэ үү'' гарна.
+ \item Хөтөч дээр \textbf{http://127.0.0.1:8000} хаягийг нээнэ.
+\end{enumerate}
+
+\subsection{Оролт ба тохиргоо}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{|l|l|X|}\hline
+\hrow\textbf{Талбар} & \textbf{Утга} & \textbf{Тайлбар}\\\hline
+Жишээ & Бэлэн preset & Номын T1..T5, лекцийн жишээнүүд\\\hline
+Төлөвлөлтийн алгоритм & FCFS, SJF, Priority, RR, Priority+RR & Priority-д ``Эрэмбийн дараалал'', RR-д ``Квант'' талбар гарна\\\hline
+Квант (ms) & 1..100000 & Анхдагч 10 (ном). Зүсмэлийн тоо $\sim$5000-аас хэтрэхгүй байх ёстой\\\hline
+Эрэмбийн дараалал & Их тоо = өндөр (ном) / Бага тоо = өндөр & Анхдагч нь номын дүрэм\\\hline
+Нэр & 1--30 тэмдэгт, давхцахгүй & Жишээ: T1 (Кирилл нэр зөвшөөрнө)\\\hline
+Ирэх цаг & бүхэл, 0..100000 & Номын даалгаварт 0\\\hline
+CPU ээлж (burst) & бүхэл, 1..100000 & \\\hline
+Эрэмбэ & бүхэл, 1..10 & \\\hline
+Процесс нэмэх / \texttt{x} & ихдээ 50 процесс & Мөр нэмэх, устгах\\\hline
+\code{.json} / \code{.txt} файл ачаалах & \code{.txt}: \code{T1, 4, 20} мөрүүд; \code{.json}: сценари & \code{\#}-ээр эхэлсэн мөр, хоосон мөрийг алгасна\\\hline
+\end{tabularx}\end{center}
+
+\subsection{Ажиллуулах, зогсоох, reset хийх}
+\begin{itemize}
+ \item \textbf{Төлөвлөлт ажиллуулах} товчийг дарна: Gantt Chart, хүснэгт гарна.
+ \item \textbf{Тоглуулах}: t хугацааг 1 нэгжээр ахиулан блокуудыг зурна; \textbf{Түр зогсоох} эсвэл гулсагчаар барьж болно; \textbf{Өмнөх / Дараах} нэг нэгжээр хөдөлгөнө.
+ \item \textbf{Шинэчлэх (reset)}: анхны preset руу буцаана. Оролт өөрчлөгдөхөд хуучин үр дүн нуугдана, дахин ажиллуулна.
+ \item Серверийг зогсоох: терминалд \textbf{Ctrl+C}.
+\end{itemize}
+
+\subsection{Дүрслэлийн тэмдэг, өнгө, төлөв}
+\fig{ui_priority.png}{Үндсэн дэлгэц: зүүн талд оролт, баруун талд Gantt Chart ба хүснэгт}{fig:main}
+\begin{itemize}
+ \item Өнгөт блок = процессын нэг CPU ээлж; процесс бүр өөр өнгөтэй, хүснэгтийн өнгөт квадраттай таарна. Блок дээр процессын нэр.
+ \item Саарал блок \emph{idle} = ажиллах процесс байхгүй сул хугацаа.
+ \item Улаан тасархай босоо шугам = одоогийн t. Түүнээс баруун тал нь хараахан зурагдаагүй.
+ \item Тэнхлэг: блок бүрийн төгсөх цаг. Блок дээр хулганаа аваачвал нэр, эхлэх--төгсөх цаг харагдана.
+ \item Дээд мөр: алгоритм, нийт хугацаа, CPU ашиглалт. Хүснэгт: ирэх цаг, CPU ээлж, эрэмбэ, дуусах цаг, turnaround, waiting, response ба дундаж.
+\end{itemize}
+
+\subsection{Жишээ}
+\textbf{Жишээ 1. Номын даалгавар, Priority.} ``Жишээ'' жагсаалтаас \emph{Номын төсөл: Priority} сонгоод Төлөвлөлт ажиллуулна. Дараалал T5, T1, T3, T4, T2; нийт хугацаа 95; дундаж waiting 33.
+
+\textbf{Жишээ 2. Квантыг өөрчилж RR туршина.} \emph{Лекц RR, квант 4: 24, 3, 3} сонгож дундаж waiting 5.67-г харна. Квантыг 10 болгож ажиллуулахад P1 0--10, P2 10--13, P3 13--16, P1 16--30 болж дундаж waiting 9.67 болно.
+
+\textbf{Жишээ 3. Файлаас.} \code{examples/textbook_tasks.txt}-г ``.json / .txt файл ачаалах''-аар сонгож, алгоритмаа Priority + RR болгоно: дундаж waiting 35, response 30.
+
+\subsection{Түгээмэл алдаа ба шийдэл}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{5.6cm}|X|}\hline
+\hrow\textbf{Алдаа / шинж тэмдэг} & \textbf{Шийдэл}\\\hline
+``Серверт холбогдож чадсангүй\ldots'' & Терминалд \code{python3 src/server.py} ажиллаж байгаа эсэхийг шалгана.\\\hline
+Порт 8000 завгүй (Address already in use) & \code{python3 src/server.py --port 8080} ашиглаад http://127.0.0.1:8080 нээнэ.\\\hline
+``D3 сан ачаалагдсангүй'' & \code{src/static/vendor/d3.min.js} байгаа эсэхийг шалгана (repository-г бүтнээр нь татсан эсэх).\\\hline
+Улаан алдааны жагсаалт (CPU ээлж, эрэмбэ г.м.) & Мэдэгдэлд заасан мөр, талбарыг засаад дахин ажиллуулна; алдаатай үед Gantt Chart нуугдана.\\\hline
+\code{.txt} ачаалахад ``N-р мөр: \ldots'' & Мөр бүр ``нэр, эрэмбэ, ээлж'' гэсэн 3 хэсэгтэй, таслалаар тусгаарлагдсан байх ёстой.\\\hline
+Эрэмбийн үр дүн хүлээснээс эсрэг & ``Эрэмбийн дараалал'' (их/бага тоо өндөр)-ыг шалгана.\\\hline
+\end{tabularx}\end{center}
+\fig[0.42]{ui_input_error.png}{Буруу оролтын мэдэгдэл (CPU ээлж 0, эрэмбэ 11)}{fig:err}
+
+\section{Operational заавар}
+\subsection{Repository clone хийх}
+\begin{codebox}
+\begin{Code}
+git clone https://github.com/Ganzaya123123/OS_V-I-8_Scheduling_ALgorithms.git
+cd OS_V-I-8_Scheduling_ALgorithms
+git checkout v2.0
+\end{Code}
+\end{codebox}
+
+\subsection{OS, runtime, version}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{|l|X|}\hline
+\hrow\textbf{Зүйл} & \textbf{Version}\\\hline
+OS & Ubuntu Linux (Windows, macOS дээр ажиллана)\\\hline
+Runtime & Python 3.9+ (3.12.3 дээр шалгасан)\\\hline
+Нэмэлт (зөвхөн UI шалгалт) & Node.js 18+ (22.x дээр шалгасан), jsdom 24.1.3\\\hline
+UI сан & D3.js v7.9.0 (repository дотор)\\\hline
+\end{tabularx}\end{center}
+
+\subsection{Dependency суулгах}
+Python хувилбарт гадны сан байхгүй, build хэрэггүй. Зөвхөн \code{tests/ui_check.js}-ийг ажиллуулахад repository-ийн хавтсанд \code{npm install} (jsdom 24.1.3 суулгана).
+
+\subsection{Build ба Run команд}
+\begin{codebox}
+\begin{Code}
+python3 src/server.py                 # вэб UI, http://127.0.0.1:8000
+python3 src/server.py --port 8080     # өөр порт
+python3 src/cli.py examples/textbook_tasks.txt PRIORITY
+python3 src/cli.py examples/textbook_tasks.txt RR --quantum 10
+python3 src/cli.py examples/textbook_tasks.txt PRIORITY_RR --priority-order low
+\end{Code}
+\end{codebox}
+CLI-ийн алгоритм: \code{FCFS SJF PRIORITY RR PRIORITY_RR}; \code{--priority-order high|low} (анхдагч \code{high} = номын дүрэм).
+
+\subsection{Үндсэн тестийн өгөгдөл}
+\begin{codebox}
+\begin{Code}
+python3 -m unittest discover -s tests -v     # Ran 35 tests ... OK
+npm install                                  # нэг удаа
+python3 src/server.py &                      # өөр терминалд ч болно
+node tests/ui_check.js                       # all UI checks passed (10)
+\end{Code}
+\end{codebox}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{|l|l|X|}\hline
+\hrow\textbf{Тест} & \textbf{Оролт} & \textbf{Хүлээгдсэн үр дүн}\\\hline
+FCFS & 24, 3, 3 & waiting 0, 24, 27; дундаж 17\\\hline
+SJF & 6, 8, 7, 3 & waiting 3, 16, 9, 0; дундаж 7\\\hline
+RR квант 4 & 24, 3, 3 & waiting 6, 4, 7; дундаж 5.67\\\hline
+Priority (лекц, бага = өндөр) & 10,1,2,1,5 / эрэмбэ 3,1,4,5,2 & дундаж waiting 8.2\\\hline
+Ном: Priority & \code{examples/textbook_tasks.txt} & T5,T1,T3,T4,T2; waiting 10,70,30,55,0 (дундаж 33)\\\hline
+Ном: Priority+RR, квант 10 & \code{examples/textbook_tasks.txt} & T5,T1,T3,T4,T3,T4,T3,T2; дундаж waiting 35\\\hline
+\end{tabularx}\end{center}
+
+\subsection{Нэмэлт boundary/error test}
+\begin{center}\footnotesize\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{5.2cm}|X|}\hline
+\hrow\textbf{Оролт} & \textbf{Хүлээгдсэн хариу}\\\hline
+Процесс байхгүй & ``Дор хаяж нэг процесс нэмнэ үү.''\\\hline
+CPU ээлж 0 & ``\ldots CPU ээлж (burst) хамгийн багадаа 1 байх ёстой.''\\\hline
+Ирэх цаг $-1$ & ``\ldots ирэх цаг хамгийн багадаа 0 байх ёстой.''\\\hline
+Эрэмбэ 0 эсвэл 11 & ``\ldots эрэмбэ хамгийн багадаа 1 / хамгийн ихдээ 10 байх ёстой.''\\\hline
+``abc'', ``2.5'' & ``\ldots бүхэл тоо байх ёстой.''\\\hline
+Давхцсан нэр & ``\ldots нэр давхардсан байна.''\\\hline
+RR, квант 0 / ``abc'' & ``Квант 1-ээс 100000 хооронд байх ёстой.'' / ``Квант бүхэл тоо байх ёстой.''\\\hline
+Квант хоосон (RR) & Анхдагч 10 ms ашиглана\\\hline
+Хэт олон зүсмэл (3 процесс $\times$ 100000, квант 1) & ``Хэт олон зүсмэл гарна (\textasciitilde 300003, дээд хязгаар 5000)\ldots\'\'\\\hline
+Нэр 31 тэмдэгт & ``\ldots нэр 30 тэмдэгтээс хэтрэхгүй байх ёстой.''\\\hline
+UTF-8 BOM-той \code{.txt} (CLI) & Нэр хэвийн (\code{T1}), алдаа байхгүй\\\hline
+\code{examples/bad_tasks.txt} (CLI) & ``3-р мөр: '[нэр], [эрэмбэ], [CPU ээлж]' хэлбэртэй байх ёстой\ldots'', гарах код 1\\\hline
+UI: алдаатай оролт эсвэл засвар & Gantt Chart нуугдана (\code{ui_check.js})\\\hline
+\end{tabularx}\end{center}
+
+\subsection{Хүлээгдсэн үр дүн}
+Unit test (35) ба UI шалгалт (10) бүгд OK; UI-ийн Gantt-ийн тоо болон CLI-ийн гаралт таарна (Priority: T5 0--10, T1 10--30, T3 30--55, T4 55--70, T2 70--95).
+
+\subsection{Known issues}
+\begin{itemize}
+ \item Серверийн логт \code{GET /favicon.ico 404} гарах нь хэвийн.
+ \item Блок хэт нарийн (өргөн $<$ $\sim$22px) бол блок доторх нэр нуугдана; хулганаар tooltip гарна.
+ \item Хугацаа бүхэл тоо; процесс $\le$ 50, утга $\le$ 100000.
+ \item Context switch-ийн зардал, I/O ээлж, SRTF, multilevel feedback queue, aging хэрэгжээгүй.
+ \item \code{ui_check.js} нь jsdom дээр ажилладаг (жинхэнэ хөтөч биш).
+ \item Windows дээр \code{python3} олдохгүй бол \code{python} эсвэл \code{py} ашиглана.
+\end{itemize}
+\end{document}

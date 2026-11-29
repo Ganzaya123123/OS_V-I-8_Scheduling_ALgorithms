@@ -18,7 +18,7 @@ def main(argv=None):
                     help="'high': их тоо = өндөр эрэмбэ (ном, анхдагч); 'low': бага тоо = өндөр эрэмбэ")
     a = ap.parse_args(argv)
     try:
-        with open(a.file, encoding="utf-8") as f:
+        with open(a.file, encoding="utf-8-sig") as f:
             text = f.read()
     except OSError as e:
         print(f"'{a.file}' файлыг уншиж чадсангүй: {e.strerror}", file=sys.stderr)

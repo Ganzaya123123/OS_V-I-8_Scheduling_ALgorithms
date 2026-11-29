@@ -45,6 +45,7 @@ button.del{padding:2px 8px}
 tfoot td{font-weight:650}
 .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .empty{color:var(--mute)}
+.legend{margin:6px 0 0;font-size:13px;color:var(--mute)}
 .stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 0;color:var(--mute)}
 .stats b{color:var(--ink)}
 </style>
@@ -93,6 +94,7 @@ tfoot td{font-weight:650}
   <div id="out" hidden>
     <div class="stats" id="stats"></div>
     <svg id="gantt" role="img" aria-label="Gantt Chart"></svg>
+    <p class="legend" id="legend">Өнгөт блок = процессын CPU ээлж (өнгө нь хүснэгттэй таарна) · саарал = сул (idle) хугацаа · улаан тасархай шугам = одоогийн t</p>
     <div class="player">
       <button id="back" aria-label="Өмнөх алхам">◀ Өмнөх</button>
       <button id="play">Тоглуулах</button>
@@ -140,7 +142,7 @@ function addRow(p = mk("", 0, 1, 5)) {
   const tr = document.createElement("tr");
   for (const f of ["name", "arrival", "burst", "priority"]) {
     const td = document.createElement("td"), inp = document.createElement("input");
-    inp.dataset.f = f; inp.value = p[f]; inp.setAttribute("aria-label", {name: "нэр", arrival: "ирэх цаг", burst: "CPU ээлж", priority: "эрэмбэ"}[f]);
+    inp.dataset.f = f; inp.value = p[f]; if (f === "name") inp.maxLength = 30; inp.setAttribute("aria-label", {name: "нэр", arrival: "ирэх цаг", burst: "CPU ээлж", priority: "эрэмбэ"}[f]);
     if (f !== "name") { inp.type = "number"; inp.step = "1"; }
     td.append(inp); tr.append(td);
   }
@@ -186,8 +188,8 @@ async function run() {
       body: JSON.stringify({algorithm: $("algo").value, quantum: $("quantum").value,
         priority_order: $("porder").value, processes: readRows()})});
     data = await r.json();
-    if (!r.ok) { showErrors(data.errors || ["Серверийн хариу гэнэтийн байна."]); return; }
-  } catch (e) { showErrors(["Серверт холбогдож чадсангүй. `python src/server.py` ажиллаж байгаа эсэхийг шалгана уу."]); return; }
+    if (!r.ok) { clearResult(); showErrors(data.errors || ["Серверийн хариу гэнэтийн байна."]); return; }
+  } catch (e) { clearResult(); showErrors(["Серверт холбогдож чадсангүй. `python src/server.py` ажиллаж байгаа эсэхийг шалгана уу."]); return; }
   showErrors([]); result = data;
   $("slider").max = data.total_time;
   $("placeholder").hidden = true; $("out").hidden = false;
@@ -255,8 +257,14 @@ function step(d){ if (!result) return; stop(); T = Math.max(0, Math.min(result.t
 
 $("algo").onchange = () => { syncVisibility(); clearResult(); };
 $("porder").onchange = clearResult;
+$("quantum").oninput = clearResult;
+$("ptable").addEventListener("input", clearResult);
 $("preset").onchange = () => setConfig(PRESETS[$("preset").value]);
-$("add").onclick = () => addRow(mk("P" + ($("ptable").tBodies[0].rows.length + 1), 0, 1, 5));
+$("add").onclick = () => {
+  const used = new Set(readRows().map(r => r.name.trim()));
+  let n = 1; while (used.has("P" + n)) n++;
+  addRow(mk("P" + n, 0, 1, 5));
+};
 $("reset").onclick = () => { $("preset").selectedIndex = 0; setConfig(PRESETS[$("preset").value]); };
 $("run").onclick = run;
 $("back").onclick = () => step(-1);

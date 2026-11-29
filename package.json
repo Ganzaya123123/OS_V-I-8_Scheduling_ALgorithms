@@ -1,0 +1,8 @@
+{
+  "name": "os-v-1-8-scheduling-algorithms",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Optional dev dependency only for tests/ui_check.js (the app itself needs only Python 3.9+)",
+  "scripts": { "test:ui": "node tests/ui_check.js" },
+  "devDependencies": { "jsdom": "24.1.3" }
+}

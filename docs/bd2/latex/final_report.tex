@@ -1,0 +1,211 @@
+\documentclass[10pt,a4paper]{article}
+\input{common}
+\input{team}
+\begin{document}
+\cover{Бие даалт 2. Эцсийн тайлан}
+\pagestyles{\TeamCode\ БД2 Final Report}\setcounter{page}{2}
+\tableofcontents
+\clearpage
+\headerblock{Бие даалт 2. Эцсийн тайлан}
+
+\usection{Хураангуй}
+\textbf{Эцсийн шийдэл.} FCFS, SJF, Priority, Round Robin, Priority + Round Robin гэсэн таван CPU төлөвлөлтийн алгоритмыг Python (стандарт сан) дээр хэрэгжүүлсэн. Хэрэглэгч алгоритм, процессын ирэх цаг, CPU ээлж, эрэмбэ, квант, эрэмбийн дарааллыг өөрчилж дахин туршиж, үр дүнг \textbf{D3.js Gantt Chart}, алхамчилсан тоглуулагч, waiting/turnaround/response хүснэгтээр харна. Мөн номын \code{T1, 4, 20} форматтай файлыг уншдаг командын мөрийн хувилбартай.
+
+\textbf{Гол сайжруулалт.} (1) Priority-ийн дүрмийг номтой нийцүүлсэн (эрэмбэ 1--10, их тоо = өндөр эрэмбэ, квант 10 ms); (2) номын task файл ба CLI нэмсэн; (3) UI-г лекцийн нэр томьёотой Монгол хэлээр, D3.js-ээр шинэчилсэн; (4) алдаатай оролтод хуучин Gantt Chart дэлгэц дээр үлддэг алдааг зассан; (5) бусад багийн шүүмжийн жагсаалтаар өөрсдийн кодыг аудит хийж олсон 5 алдааг (хэт том оролт, нэрийн дүрэм, BOM, давхцсан анхдагч нэр, өнгөний тайлбар) зассан.
+
+\textbf{Үр дүн.} Python 35 unit test, UI-ийн 10 автомат шалгалт бүгд амжилттай. UI шалгалт засвараас өмнө 10-аас 5 нь унаж байсан бол засвараас хойш 10/10 болсон. Номын T1..T5 даалгавар дээр таван алгоритмын дундаж хүлээлт 30 (SJF)-аас 57 (RR) хооронд хэлбэлзэв (хүснэгт~\ref{tab:cmp}).
+
+\section{Төслийн тойм}
+БД1-ийн төсөл нь Operating System Concepts (2018) 5-р бүлгийн Programming Project юм. Номын шаардлага:
+\begin{itemize}
+ \item таван алгоритм: FCFS, SJF, Priority, Round Robin, адил эрэмбэд round-robin ашигладаг Priority;
+ \item эрэмбэ 1--10, \textbf{их тоо = өндөр эрэмбэ}; Round Robin-ий квант \textbf{10 ms};
+ \item даалгаврын файл: \code{[task name], [priority], [CPU burst]}, бүх даалгавар нэгэн зэрэг ирнэ;
+ \item номын жишээ: T1(4,\,20), T2(2,\,25), T3(3,\,25), T4(3,\,15), T5(10,\,10).
+\end{itemize}
+БД1-ийн нэмэлт шаардлага: параметр өөрчилж дахин туршиж болох, буруу оролтыг шалгах, Gantt Chart бүхий UI-г бодит тооцоотой холбох, тест ба Manual. Хамрах хүрээнээс гадуур: I/O ээлж, context switch-ийн зардал, multilevel queue.
+
+\section{Эцсийн архитектур}
+Тооцооллын цөм (\code{schedulers.py}) UI-аас хараат бус тул вэб сервер, команд мөр, тест гурвуулаа ижил кодыг дууддаг.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\scriptsize,node distance=9mm and 12mm,
+ box/.style={draw=black!70,rounded corners=2pt,fill=black!5,minimum width=26mm,minimum height=11mm,align=center},
+ arr/.style={-{Stealth[length=2.2mm]},thick}]
+ \node[box] (ui) {Хөтөч: index.html\\ D3.js Gantt Chart};
+ \node[box,right=of ui] (srv) {server.py\\ \code{POST /api/schedule}};
+ \node[box,right=of srv] (core) {schedulers.py\\ validate, run\_schedule};
+ \node[box,below=of core] (cli) {cli.py\\ task файл};
+ \node[box,below=of srv] (tst) {tests/\\ unittest + ui\_check};
+ \draw[arr] (ui) -- node[above]{JSON} (srv);
+ \draw[arr] (srv) -- node[above]{дуудах} (core);
+ \draw[arr] (cli) -- (core);
+ \draw[arr] (tst) -- (core);
+\end{tikzpicture}
+\caption{Компонент ба өгөгдлийн урсгал}
+\end{figure}
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{|l|X|X|}\hline
+\hrow\textbf{Файл} & \textbf{Үүрэг} & \textbf{Final хувилбарт орсон өөрчлөлт}\\\hline
+\code{src/schedulers.py} & Алгоритм, оролтын шалгалт, хэмжигдэхүүн & \code{priority_order}, эрэмбэ 1--10, квант 10, \code{parse_task_text}, Монгол алдааны мэдээлэл\\\hline
+\code{src/server.py} & Вэб сервер, \code{/api/schedule}, \code{/static/} & D3 файл өгөх, замын аюулгүй шалгалт, Монгол мэдээлэл\\\hline
+\code{src/cli.py} & Номын форматтай CLI & Шинэ\\\hline
+\code{src/static/index.html} & UI, D3 Gantt Chart, тоглуулагч & D3.js, лекцийн нэр томьёо, \code{.txt} ачаалах, хуучин үр дүнг нуух\\\hline
+\code{tests/} & Тест & Priority/файл/алдаа/хязгаарын тест (35), \code{ui_check.js} (10 шалгалт)\\\hline
+\end{tabularx}\end{center}
+
+\section{Туршилт ба дүрслэл}
+\textbf{Юуг өөрчилж турших.} Алгоритм; процессын тоо, ирэх цаг, CPU ээлж, эрэмбэ; квант; эрэмбийн дараалал (их/бага тоо = өндөр); \code{.json}/\code{.txt} файл ачаалах; Шинэчлэх (reset).
+
+\textbf{Юуг ажиглах.} Gantt Chart-ын блокийн дараалал ба урт; саарал блок = сул (idle) хугацаа; улаан тасархай шугам = одоогийн t; тоглуулагчаар t ахиулахад блок өсөж байгаа эсэх; хүснэгтийн waiting, turnaround, response нь Gantt-тай таарч байгаа эсэх; буруу оролтод алдааны мэдээлэл гарч хуучин үр дүн нуугдах.
+
+\fig{ui_priority.png}{Priority (номын T1..T5): T5, T1, T3, T4, T2 дарааллаар, дундаж waiting 33}{fig:prio}
+\fig[0.8]{ui_playback_t49.png}{Тоглуулагч t\,=\,49 үед: T3 хэсэгчлэн зурагдсан, улаан шугам t-г заана}{fig:play}
+
+\section{Reviewer Responses}
+Шүүмжийг Critical / Major / Minor / Suggestion гэж ангилж, \emph{зөвшөөрсөн}, \emph{хэсэгчлэн}, \emph{үгүй} гэж шийдсэн. 1--4-р мөр өөрсдийн шалгалтаас (номын шаардлагатай тулгасан, screenshot-аас илэрсэн), 5--9-р мөр бусад багийн Review-ийн жагсаалтаар өөрсдийн кодыг аудит хийхэд илэрсэн; 10-аас хойших мөрийг албан ёсны Review.pdf ба Teams-ийн техникийн comment-оор бөглөнө. Зөвшөөрөөгүй саналд техникийн үндэслэл бичнэ.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{|c|>{\raggedright\arraybackslash}p{4.1cm}|c|c|X|}\hline
+\hrow\textbf{№} & \textbf{Шүүмж} & \textbf{Priority} & \textbf{Шийдвэр} & \textbf{Өөрчлөлт ба нотолгоо}\\\hline
+1 & Алдаатай оролтод өмнөх Gantt Chart дэлгэц дээр үлдэж, алдаатай зэрэг харагддаг (өөрсдийн туршилт, зураг~\ref{fig:before}) & Major & Зөвшөөрсөн & \code{index.html}: алдаа гарах эсвэл оролт өөрчлөгдөх бүрд \code{clearResult()}. \code{tests/ui_check.js}: засварын өмнө 5 FAIL, дараа 10/10 PASS (6, 8-р мөрийн шалгалтыг оруулаад)\\\hline
+2 & Priority-ийн дүрэм номоос зөрүүтэй: бага тоо = өндөр эрэмбэ байсан (номд ихдээ = өндөр, 1--10) & Major & Зөвшөөрсөн & \code{priority_order} (\code{high} анхдагч), эрэмбэ 1--10. Тест: \code{test_priority_higher_number_first}, \code{test_priority_out_of_range}\\\hline
+3 & Номын \code{T1, 4, 20} форматтай файл унших боломжгүй & Major & Зөвшөөрсөн & \code{parse_task_text}, \code{src/cli.py}, \code{examples/textbook_tasks.txt}. Тест: \code{test_task_file_parser}(\code{_errors}); зураг~\ref{fig:cli}\\\hline
+4 & Квантын анхдагч утга 4, номд 10 ms & Minor & Зөвшөөрсөн & \code{DEFAULT_QUANTUM = 10}. Тест: \code{test_priority_rr_default_quantum_is_10}\\\hline
+5 & Хэмжээний хязгаар байсан ч гаралт хэт том: 50 процесс, CPU ээлж 100000, квант 1 үед 5 сая зүсмэл, 95 с, 252 MB JSON (аудит) & Major & Зөвшөөрсөн & \code{MAX_SLICES = 5000} урьдчилсан шалгалт. Тест: \code{test_too_many_slices_rejected_fast}, \code{test_worst_case_priority_rr_rejected}\\\hline
+6 & Шинэ мөрийн анхдагч нэр давхцана (P1, P3 байхад дахин P3) (аудит) & Minor & Зөвшөөрсөн & \code{index.html}: ашиглагдаагүй дараагийн нэр. \code{ui_check.js}\\\hline
+7 & UTF-8 BOM-той файлд CLI нэрийн өмнө үл үзэгдэх тэмдэгт нэмнэ (аудит) & Minor & Зөвшөөрсөн & \code{encoding="utf-8-sig"}. Тест: \code{test_cli_handles_utf8_bom}\\\hline
+8 & Өнгөний тайлбар (legend) үр дүн гарсны дараа нуугддаг (аудит) & Suggestion & Зөвшөөрсөн & \texttt{\#legend} мөр. \code{ui_check.js}\\\hline
+9 & Нэрийн дүрэм тодорхойгүй: 5000 тэмдэгт зөвшөөрөгддөг (аудит) & Minor & Зөвшөөрсөн & Нэр 1--30 тэмдэгт, Manual-д бичсэн. Тест: \code{test_name_too_long}, \code{test_cyrillic_name_ok}\\\hline
+10 & \textit{[Review.pdf-ийн \#1 comment, бөглөнө]} & & & \\\hline
+11 & \textit{[Review.pdf-ийн \#2 comment, бөглөнө]} & & & \\\hline
+12 & \textit{[Teams-ийн техникийн comment, бөглөнө]} & & & \\\hline
+\end{tabularx}\end{center}
+
+\textbf{Аудитаар манай төсөлд хамаарахгүй гэж үзсэн зүйлс.} Context switch-ийн тооллого, C хувилбар (burst-ийн хязгаар, C гаралтын parser), TID ба task бүртгэлийн урсгалын аюулгүй байдал, хоёр горимын харьцуулалт нь манай төсөлд байхгүй (бид context switch тоолдоггүй, C хэрэгжүүлэлтгүй, \code{schedulers.py} нь хуваалцсан төлөвгүй цэвэр функц тул thread бүр өөрийн локал утгатай ажиллана). Процессын нэрийг HTML болгон оруулдаг эсэхийг \code{ui_check.js}-ээр шалгахад нэр текст хэлбэрээр харагдаж, скрипт ажиллаагүй (хуучин ба шинэ хувилбар хоёулаа).
+
+\fig{bug_stale_result_before.png}{Засвараас өмнө: CPU ээлж 0, эрэмбэ 11 гэж оруулахад алдааны мэдээллийн хажууд хуучин Gantt Chart үлдсэн (1-р мөр)}{fig:before}
+
+\section{Дахин туршилт}
+\subsection{Өмнөх ба дараах үр дүн}
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.7cm}|X|X|X|}\hline
+\hrow\textbf{Тест} & \textbf{Засварын өмнө} & \textbf{Засварын дараа} & \textbf{Дүгнэлт}\\\hline
+Python unit test (\code{unittest}) & 28/28 OK & 35/35 OK (7 шинэ тест) & Regression байхгүй\\\hline
+UI шалгалт (\code{ui_check.js}, 10 шалгалт) & 5 PASS, 5 FAIL: оролт засахад хуучин үр дүн нуугдахгүй; алдаатай оролт, эрэмбэ 11-д график үлдэнэ; өнгөний тайлбар нуугдана; шинэ мөрийн нэр давхцана & 10 PASS & Алдаа засагдсан\\\hline
+Хэт том оролт (API, 3$\times$100000, квант 1) & 300 000 зүсмэл, 0.85 с (50$\times$100000: 5 сая зүсмэл, 95.5 с, 252 MB) & Шууд алдаа: ``Хэт олон зүсмэл гарна'' & Засагдсан\\\hline
+CLI, BOM-той файл & Нэр \texttt{U+FEFF}T1 & Нэр T1 & Засагдсан\\\hline
+Priority, номын T1..T5 & T5,T1,T3,T4,T2 (waiting 33) & T5,T1,T3,T4,T2 (waiting 33) & Өөрчлөгдөөгүй\\\hline
+Эрэмбэ 11, CPU ээлж 0 (API) & Алдааны мэдээлэл (HTTP 400) & Алдааны мэдээлэл (HTTP 400) & Өөрчлөгдөөгүй\\\hline
+CLI \code{bad_tasks.txt} & Мөр заасан алдаа, код 1 & Мөр заасан алдаа, код 1 & Өөрчлөгдөөгүй\\\hline
+\end{tabularx}\end{center}
+
+\subsection{Ажиллуулсан тестийн гаралт}
+\begin{codebox}
+\begin{Code}
+$ python3 -m unittest discover -s tests
+Ran 35 tests in 0.04s
+OK
+
+$ node tests/ui_check.js
+PASS D3 loaded
+PASS valid run shows Gantt chart
+PASS Gantt has 5 segments (Priority, textbook tasks)
+PASS editing input hides the old result
+PASS invalid input shows error and no chart
+PASS out-of-range priority shows error and no chart
+PASS fixed input runs again and clears the error
+PASS colour legend stays visible next to the chart
+PASS process name is rendered as text (no HTML injection)
+PASS new row gets a unique default name after deleting a row
+all UI checks passed
+\end{Code}
+\end{codebox}
+Засвараас өмнөх \code{index.html} дээр ижил шалгалтыг ажиллуулахад 5 шалгалт унасан: \emph{editing input hides the old result}, \emph{invalid input shows error and no chart}, \emph{out-of-range priority shows error and no chart}, \emph{colour legend stays visible}, \emph{new row gets a unique default name}.
+
+\fig{unit_tests_28_ok.png}{python3 -m unittest discover -s tests -v: 28 тест OK (БД1 үеийн ажиллуулалт; одоо хязгаарын тестээр 35)}{fig:tests}
+\fig[0.85]{cli_priority.png}{Командын мөр: python3 src/cli.py examples/textbook\_tasks.txt PRIORITY}{fig:cli}
+
+\section{Эцсийн үр дүн}
+Ижил өгөгдөл (номын T1..T5, нийт 95 нэгж, CPU ашиглалт 100\%) дээр таван алгоритмыг харьцуулав. Бүх тоо \code{python3 src/cli.py}-ийн гаралттай ижил.
+
+\begin{table}[H]\centering\footnotesize
+\begin{tabularx}{0.92\linewidth}{|l|X|X|X|}\hline
+\hrow\textbf{Алгоритм} & \textbf{Дундаж waiting} & \textbf{Дундаж turnaround} & \textbf{Дундаж response}\\\hline
+FCFS & 44 & 63 & 44\\\hline
+SJF & \textbf{30} & \textbf{49} & 30\\\hline
+Priority (их = өндөр) & 33 & 52 & 33\\\hline
+Round Robin (квант 10) & 57 & 76 & \textbf{20}\\\hline
+Priority + RR (квант 10) & 35 & 54 & 30\\\hline
+\end{tabularx}\caption{Таван алгоритмын харьцуулалт, номын T1..T5 даалгавар}\label{tab:cmp}
+\end{table}
+
+Лекц ба номын жишээний давтан шалгалт: FCFS (24, 3, 3) дундаж waiting 17; SJF (6, 8, 7, 3) 7; RR квант 4 (24, 3, 3) 5.67; Priority (лекцийн 5.3 жишээ, бага = өндөр) 8.2.
+
+\fig{ui_priority_rr.png}{Priority + RR, квант 10: T3 ба T4 (адил эрэмбэ 3) ээлжлэн ажиллана, T1-ийн хоёр квант нэг блок болж нэгдсэн}{fig:prr}
+\fig[0.8]{ui_rr_q4.png}{Round Robin, квант 4 (24, 3, 3): дундаж waiting 5.67, response 3.67}{fig:rr}
+
+\section{Хязгаарлалт}
+\begin{itemize}
+ \item Context switch-ийн зардал, I/O ээлж, SRTF, multilevel feedback queue, aging хэрэгжээгүй. Priority-д starvation эрсдэл (T2 хамгийн сүүлд, waiting 70) нээлттэй.
+ \item Хугацаа бүхэл тоо; ихдээ 50 процесс, утга $\le 100000$, эрэмбэ 1--10.
+ \item Priority + RR-д өндөр эрэмбэтэй процесс ирвэл тасалдуулдаг нь номын ``бүгд нэгэн зэрэг ирнэ'' таамаглалаас давсан нэмэлт; ирэх цаг 0 бол ном шиг ажиллана.
+ \item Сервер зөвхөн \code{127.0.0.1} дээр ажиллана. UI-ийн автомат шалгалт нь jsdom дээр (жинхэнэ хөтөч биш), харагдах байдлыг screenshot-аар шалгасан.
+ \item \textbf{Дэмжих орчин:} Linux (Ubuntu), Python 3.9+, Node 18+ (зөвхөн \code{ui_check.js}-д, jsdom 24.1.3), орчин үеийн вэб хөтөч.
+\end{itemize}
+
+\section{Дүгнэлт}
+Номын таван алгоритмыг бүрэн хэрэгжүүлж, номын болон лекцийн жишээний үр дүнг давтан нотолсон. Priority-ийн дүрэм, квант, файлын формат зэрэг номтой зөрүүтэй зүйлийг засаж, алдаатай оролтод хуучин үр дүн үлддэг алдааг автомат шалгалтаар (5 FAIL $\to$ 10/10 PASS) нотолсон. Харьцуулалтаас SJF дундаж хүлээлтийг хамгийн бага, RR response-ийг хамгийн сайн болгож байгаа нь лекцийн онолтой нийцэв.
+
+\textbf{Суралцсан зүйл.} Шалгуур бүрийг (waiting, turnaround, response) тусад нь хэмжих нь алгоритмын сонголтын зөрүүг ойлгоход чухал; шүүмж ба screenshot-аас гарсан алдааг автомат шалгалт болгож засвартай нь хамт хадгалах нь regression-оос сэргийлнэ.
+
+\usection{Ашигласан материал}
+\begin{itemize}
+ \item Silberschatz, Galvin, Gagne. \emph{Operating System Concepts}, 10th ed., Wiley, 2018. 5-р бүлэг ба Programming Projects.
+ \item Лекц 5: CPU Төлөвлөлт, F.CSM302 Үйлдлийн систем, 2026-2027 намар.
+ \item D3.js v7.9.0 (ISC лиценз), \url{https://d3js.org}. jsdom 24.1.3 (MIT), зөвхөн UI шалгалтад.
+ \item Python 3 стандарт сан: \code{http.server}, \code{unittest}, \code{argparse}, \code{json}.
+ \item \textbf{AI ашигласан тухай:} код, тест, тайлан, Manual-ийн эхийг бэлтгэхэд AI туслах (Claude, Anthropic) ашигласан. Баг код, тестийг өөрсдөө ажиллуулж, UI-ийн screenshot-ыг авч шалгасан. README-д мөн тэмдэглэсэн.
+\end{itemize}
+
+\appendix
+\section{Сайжруулалтын бүртгэл}
+\begin{center}\scriptsize
+\begin{tabularx}{\linewidth}{|c|>{\raggedright\arraybackslash}p{3.2cm}|c|c|>{\raggedright\arraybackslash}p{3.4cm}|X|}\hline
+\hrow\textbf{№} & \textbf{Шүүмж} & \textbf{Priority} & \textbf{Шийдвэр} & \textbf{Хийсэн өөрчлөлт} & \textbf{Нотолгоо}\\\hline
+1 & Алдаатай оролтод хуучин график үлдэнэ & Major & Зөвшөөрсөн & \code{index.html}: \code{clearResult()} & \code{ui_check.js} 5 FAIL $\to$ 10 PASS, зураг~\ref{fig:before}\\\hline
+2 & Priority-ийн дүрэм номтой зөрүүтэй & Major & Зөвшөөрсөн & \code{priority_order}, эрэмбэ 1--10 & \code{ProjectSpec} тестүүд\\\hline
+3 & Номын task файл ба CLI байхгүй & Major & Зөвшөөрсөн & \code{parse_task_text}, \code{cli.py} & parser тест, зураг~\ref{fig:cli}\\\hline
+4 & Квант анхдагч 4, ном 10 ms & Minor & Зөвшөөрсөн & \code{DEFAULT_QUANTUM=10} & \code{test_priority_rr_default_quantum_is_10}\\\hline
+5 & Хэт том оролт (50$\times$100000, квант 1) & Major & Зөвшөөрсөн & \code{MAX_SLICES=5000} & \code{test_too_many_slices_rejected_fast}\\\hline
+6 & Шинэ мөрийн нэр давхцана & Minor & Зөвшөөрсөн & Ашиглагдаагүй дараагийн нэр & \code{ui_check.js}\\\hline
+7 & BOM-той файл (CLI) & Minor & Зөвшөөрсөн & \code{utf-8-sig} & \code{test_cli_handles_utf8_bom}\\\hline
+8 & Өнгөний тайлбар нуугддаг & Suggestion & Зөвшөөрсөн & \texttt{\#legend} мөр & \code{ui_check.js}\\\hline
+9 & Нэрийн дүрэм тодорхойгүй & Minor & Зөвшөөрсөн & Нэр 1--30 тэмдэгт & \code{test_name_too_long}\\\hline
+10 & \textit{[Review.pdf \#1]} & & & & \\\hline
+11 & \textit{[Review.pdf \#2]} & & & & \\\hline
+\end{tabularx}\end{center}
+
+\begin{center}\scriptsize
+\begin{tabularx}{\linewidth}{|l|X|X|X|}\hline
+\hrow\textbf{Тест} & \textbf{Засварын өмнө} & \textbf{Засварын дараа} & \textbf{Дүгнэлт}\\\hline
+\code{unittest} & 28 OK & 35 OK & Regression байхгүй\\\hline
+\code{ui_check.js} (10) & 5 FAIL & 10 PASS & Засагдсан\\\hline
+Priority T1..T5 waiting & 33 & 33 & Өөрчлөгдөөгүй\\\hline
+\end{tabularx}\end{center}
+
+\section{Постерийн төлөвлөх маягт}
+\begin{center}\scriptsize
+\begin{tabularx}{\linewidth}{|l|X|X|}\hline
+\hrow\textbf{Блок} & \textbf{Гол мэдээлэл} & \textbf{Зураг/нотолгоо}\\\hline
+Гарчиг & CPU төлөвлөлтийн алгоритмууд, V-1-8, гишүүд & Лого\\\hline
+Асуудал & Алгоритм бүр waiting/turnaround/response-ийг өөрөөр өөрчилдөг & -\\\hline
+Шийдэл & Python цөм + D3 Gantt Chart + CLI & Архитектурын диаграм\\\hline
+Туршилт ба дүрслэл & Алгоритм, ирэх цаг, ээлж, эрэмбэ, квант өөрчлөх; Gantt, cursor ажиглах & Screenshot 1--3\\\hline
+Үр дүн & 5 алгоритмын дундаж waiting/turnaround/response & Хүснэгт, диаграм\\\hline
+Сайжруулалт & Priority дүрэм, CLI, Монгол UI + D3, хуучин график үлдэх алдаа & \code{ui_check.js}\\\hline
+Дүгнэлт & 35 + 10 шалгалт OK; SJF хамгийн бага waiting & -\\\hline
+GitHub QR & \url{\RepoURL} & QR код\\\hline
+\end{tabularx}\end{center}
+\end{document}

@@ -21,6 +21,8 @@ FIELD_MN = {"arrival": "ирэх цаг", "burst": "CPU ээлж (burst)", "prio
 NEEDS_QUANTUM = {"RR", "PRIORITY_RR"}
 MAX_PROCESSES = 50
 MAX_VALUE = 100000
+MAX_NAME = 30        # процессын нэрийн урт (тэмдэгт)
+MAX_SLICES = 5000    # Gantt-ийн зүсмэлийн дээд тоо (хөтөч, серверийг хэт ачаалахаас сэргийлнэ)
 PRIORITY_MIN, PRIORITY_MAX = 1, 10
 DEFAULT_QUANTUM = 10  # textbook: time quantum is 10 ms
 PRIORITY_ORDERS = {"high": "Их тоо = өндөр эрэмбэ (ном)",
@@ -64,6 +66,8 @@ def validate(raw_processes, algorithm, quantum, priority_order="high"):
             continue
         name = str(p.get("name", "")).strip()
         label = f"{i}-р мөр ({name or 'нэргүй'})"
+        if len(name) > MAX_NAME:
+            errors.append(f"{label}: нэр {MAX_NAME} тэмдэгтээс хэтрэхгүй байх ёстой.")
         if not name:
             errors.append(f"{i}-р мөр: нэр хоосон байна.")
         elif name in seen:
@@ -97,6 +101,11 @@ def validate(raw_processes, algorithm, quantum, priority_order="high"):
                 errors.append(f"Квант 1-ээс {MAX_VALUE} хооронд байх ёстой.")
         except (ValueError, TypeError):
             errors.append("Квант бүхэл тоо байх ёстой.")
+    if not errors and q is not None and algorithm in NEEDS_QUANTUM:
+        slices = sum(-(-p["burst"] // q) for p in clean) + len(clean)   # дээд тооцоо
+        if slices > MAX_SLICES:
+            errors.append(f"Хэт олон зүсмэл гарна (~{slices}, дээд хязгаар {MAX_SLICES}). "
+                          "Квантыг томруулах эсвэл CPU ээлжийг багасгана уу.")
     if errors:
         raise ValidationError(errors)
     return clean, q
